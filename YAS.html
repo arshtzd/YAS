@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدیریت مالی مجتمع مسکونی ۱۶ واحدی یاس ۳</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --warning: #b45309;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; }
+
+    /* Lock Screen */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 16px;
+    }
+    .lock-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 26px 24px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      text-align: center;
+    }
+    .lock-box h2 { margin: 0 0 6px; font-size: 18px; color: #0f172a; }
+    .lock-box p { margin: 0 0 18px; font-size: 12.5px; color: var(--muted); }
+    .lock-error { color: var(--danger); font-size: 12px; margin-top: 8px; min-height: 18px; font-weight: 600; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9500;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-card h3 { margin: 0 0 12px; font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header .sub { font-size: 12px; opacity: 0.9; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      margin-top: 4px;
+    }
+    .cloud-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .cloud-dot.ok { background: #4ade80; }
+    .cloud-dot.syncing { background: #facc15; }
+    .cloud-dot.err { background: #f87171; }
+
+    nav.tabs {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      overflow-x: auto;
+      padding: 0 16px;
+      gap: 4px;
+    }
+    nav.tabs button {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    nav.tabs button.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    main { max-width: 1420px; margin: 20px auto; padding: 0 16px 40px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card.editing-highlight {
+      border-color: var(--warning);
+      box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.15);
+    }
+    .card.archive-editor-card {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 16px; color: #0f172a; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+
+    .grace-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-right: 4px solid var(--warning);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: #78350f;
+    }
+
+    .u15-panel {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+    }
+    .u15-panel-title { font-size: 13px; font-weight: 700; color: #1e3a8a; margin-bottom: 10px; }
+    .u15-live-info {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #1e40af;
+      background: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px dashed #93c5fd;
+    }
+
+    .print-opts-group {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .print-opts-title { font-size: 13px; font-weight: 700; color: #1e3a8a; margin-bottom: 8px; }
+    .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 6px 12px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      border-right: 4px solid var(--primary);
+    }
+    .stat-card.green { border-right-color: var(--success); }
+    .stat-card.red { border-right-color: var(--danger); }
+    .stat-card.amber { border-right-color: var(--warning); }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stat-value { font-size: 20px; font-weight: 800; color: #0f172a; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; align-items: end; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+    textarea { resize: vertical; line-height: 1.7; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+    .check-inline { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 4px 0; margin: 0; }
+    .check-inline input { width: auto; cursor: pointer; margin: 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-light { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.3); }
+    .btn-light:hover { background: rgba(255,255,255,0.25); }
+    .btn-cloud-save { background: #16a34a; color: #fff; border-color: #15803d; }
+    .btn-cloud-save:hover { background: #15803d; }
+    .btn-cloud-load { background: #0284c7; color: #fff; border-color: #0369a1; }
+    .btn-cloud-load:hover { background: #0369a1; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 7px 5px; text-align: center; vertical-align: middle; }
+    th { background: #f1f5f9; font-weight: 700; color: #334155; white-space: nowrap; }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { background: #e2e8f0; }
+    tbody tr:nth-child(even) { background: #fafafa; }
+    td input { padding: 5px 5px; text-align: center; font-size: 12px; min-width: 68px; }
+    td input.name-inp { text-align: right; min-width: 105px; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .badge-debt { background: #fee2e2; color: #991b1b; }
+    .badge-credit { background: #dcfce7; color: #166534; }
+    .badge-settled { background: #e2e8f0; color: #334155; }
+    .sub-note { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+
+    .progress-bar { height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--success); transition: width 0.3s; }
+
+    .bar-chart { display: flex; flex-direction: column; gap: 8px; }
+    .bar-row { display: grid; grid-template-columns: 115px 1fr 110px; align-items: center; gap: 10px; font-size: 12px; }
+    .bar-track { background: #e2e8f0; height: 14px; border-radius: 6px; overflow: hidden; }
+    .bar-inner { background: var(--primary); height: 100%; }
+
+    .report-note-box {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-right: 4px solid #1e3a8a;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 10001;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Print / PDF Styles */
+    .print-only { display: none; }
+    .receipt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .receipt-box {
+      border: 1.5px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      page-break-inside: avoid;
+      background: #fff;
+    }
+    .receipt-box h4 { margin: 0 0 6px; font-size: 14px; border-bottom: 1px dashed #94a3b8; padding-bottom: 6px; display: flex; justify-content: space-between; }
+    .receipt-line { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 1px dotted #e2e8f0; }
+    .receipt-total { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-top: 6px; padding-top: 6px; border-top: 1.5px solid #0f172a; }
+    .receipt-note { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #cbd5e1; font-size: 11px; color: #334155; white-space: pre-wrap; }
+
+    @media print {
+      body { background: #fff; font-size: 10.5px; }
+      header, nav.tabs, .no-print, .toast, #lock-screen, .modal-backdrop { display: none !important; }
+      main { margin: 0; padding: 0; max-width: 100%; }
+      .tab-pane { display: none !important; }
+      #print-area { display: block !important; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      th, td { padding: 3.5px; font-size: 10px; }
+      .report-note-box { background: #fff; border: 1px solid #64748b; border-right: 3px solid #0f172a; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lock-screen">
+  <div class="lock-box">
+    <h2>مجتمع مسکونی یاس ۳</h2>
+    <p>برای ورود به سیستم حسابداری ساختمان، رمز عبور شخصی خود را وارد کنید.</p>
+    <input type="password" id="lock-pin-input" placeholder="رمز عبور" style="text-align:center; font-size:16px; letter-spacing:2px;" onkeydown="if(event.key==='Enter') unlockApp()" />
+    <button class="btn btn-primary" style="width:100%; margin-top:12px; padding:10px;" onclick="unlockApp()">ورود به برنامه</button>
+    <div class="lock-error" id="lock-error"></div>
+  </div>
+</div>
+
+<!-- CLOUD SETTINGS MODAL -->
+<div class="modal-backdrop" id="cloud-modal">
+  <div class="modal-card">
+    <h3>تنظیمات همگام‌سازی ابری (گوگل شیت) و امنیت</h3>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div>
+        <label>آدرس وب‌اپلیکیشن گوگل (Web App URL)</label>
+        <input type="text" id="cloud-url-inp" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div>
+        <label>رمز عبور شخصی (دقیقاً مشابه SECRET_PIN در کد گوگل)</label>
+        <input type="password" id="cloud-pin-inp" dir="ltr" placeholder="مثلاً 123456" />
+      </div>
+      <div>
+        <label class="check-inline">
+          <input type="checkbox" id="cloud-lock-chk" />
+          قفل امنیتی هنگام باز شدن برنامه (درخواست رمز عبور در شروع)
+        </label>
+        <label class="check-inline">
+          <input type="checkbox" id="cloud-autoload-chk" />
+          دریافت خودکار آخرین نسخه از ابر هنگام باز کردن برنامه
+        </label>
+      </div>
+      <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px; font-size:12px; color:#475569;">
+        <strong>نکته مهم برای اولین اتصال روی دستگاه جدید:</strong><br/>
+        • روی دستگاه اول (که اطلاعات در آن است): ابتدا «ذخیره تنظیمات» و سپس دکمه <strong>«ذخیره ابری»</strong> را بزنید.<br/>
+        • روی دستگاه دوم (مثلاً گوشی): لینک و رمز را وارد کنید و ابتدا دکمه <strong>«دریافت از ابر»</strong> را بزنید.
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+        <button class="btn btn-outline" onclick="closeCloudModal()">بستن</button>
+        <button class="btn btn-primary" onclick="saveCloudConfig()">ذخیره تنظیمات</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div>
+    <h1>مدیریت مالی مجتمع مسکونی ۱۶ واحدی یاس ۳</h1>
+    <div class="sub" id="header-period">دوره جاری: آذر ۱۴۰۵ | تمام مبالغ به تومان است</div>
+    <div class="cloud-pill" id="cloud-status-pill" onclick="openCloudModal()" style="cursor:pointer;">
+      <span class="cloud-dot" id="cloud-dot"></span>
+      <span id="cloud-status-text">همگام‌سازی ابری تنظیم نشده (کلیک کنید)</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-cloud-save" id="btn-cloud-push" onclick="cloudSave()">☁️ ذخیره ابری</button>
+    <button class="btn btn-cloud-load" id="btn-cloud-pull" onclick="cloudLoad(false)">🔄 دریافت از ابر</button>
+    <button class="btn btn-light" onclick="openCloudModal()">⚙️ تنظیمات ابر</button>
+    <button class="btn btn-light" onclick="exportCSV()">اکسل (CSV)</button>
+    <button class="btn btn-light" onclick="exportBackup()">پشتیبان (JSON)</button>
+    <button class="btn btn-light" onclick="document.getElementById('importFile').click()">بازیابی فایل</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="dashboard" onclick="switchTab('dashboard', this)">داشبورد و صندوق</button>
+  <button data-tab="units" onclick="switchTab('units', this)">واحدها، کنتور آب و شارژ</button>
+  <button data-tab="expenses" onclick="switchTab('expenses', this)">ثبت مخارج دوره</button>
+  <button data-tab="reports" onclick="switchTab('reports', this)">گزارش ماهانه و PDF</button>
+  <button data-tab="periods" onclick="switchTab('periods', this)">مدیریت دوره‌ها و آرشیو</button>
+</nav>
+
+<main>
+  <!-- TAB 1: DASHBOARD -->
+  <section id="tab-dashboard" class="tab-pane active">
+    <div id="grace-banner-container"></div>
+
+    <div class="grid-4">
+      <div class="stat-card green">
+        <div class="stat-label">موجودی فعلی صندوق</div>
+        <div class="stat-value" id="stat-fund">۰ تومان</div>
+        <div class="stat-sub" id="stat-fund-detail">ابتدای دوره: ۰</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">کل واریزی‌های این دوره</div>
+        <div class="stat-value" id="stat-paid">۰ تومان</div>
+        <div class="stat-sub" id="stat-settled-count">۰ از ۱۶ واحد تسویه کامل</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">مجموع مخارج این دوره</div>
+        <div class="stat-value" id="stat-expenses">۰ تومان</div>
+        <div class="stat-sub" id="stat-expenses-split">جاری: ۰ | عمرانی: ۰</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">کل مطالبات معوق (بدهکاری واحدها)</div>
+        <div class="stat-value" id="stat-debt">۰ تومان</div>
+        <div class="stat-sub" id="stat-credit">مجموع بستانکاری واحدها: ۰</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>پیشرفت وصول مطالبات دوره</h2>
+      <div style="display:flex;justify-content:space-between;font-size:13px;">
+        <span id="progress-text">۰٪ وصول شده</span>
+        <span id="progress-amounts">۰ از ۰ تومان</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:16px;">
+      <div class="card">
+        <h2>لیست سریع واحدهای بدهکار</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>واحد</th><th>نام</th><th>مبلغ بدهی</th><th>عملیات</th></tr>
+            </thead>
+            <tbody id="debtors-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>تفکیک مخارج دوره بر اساس دسته‌بندی</h2>
+        <div class="bar-chart" id="expense-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: UNITS & WATER -->
+  <section id="tab-units" class="tab-pane">
+    <div class="card">
+      <h2>تنظیمات دوره، شارژ ثابت و قبض آب</h2>
+      <div class="form-grid">
+        <div>
+          <label>نام دوره (ماه / سال)</label>
+          <input type="text" id="cfg-period" onchange="updateSettings()" />
+        </div>
+        <div>
+          <label>شارژ ثابت ماهانه هر واحد (تومان)</label>
+          <input type="text" id="cfg-charge" onchange="updateSettings()" />
+        </div>
+        <div>
+          <label>مبلغ کل قبض آب ساختمان (تومان)</label>
+          <input type="text" id="cfg-water-bill" onchange="updateSettings()" />
+        </div>
+        <div>
+          <label>روش تقسیم قبض آب</label>
+          <select id="cfg-water-method" onchange="updateSettings()">
+            <option value="proportional">نسبت مصرف واحد به کل مصرف واحدها</option>
+            <option value="master_equal">کنتور مادر + تقسیم مساوی اختلاف مشاعات</option>
+          </select>
+        </div>
+        <div id="master-meter-box" style="display:none;">
+          <label>مصرف کل کنتور مادر (مترمکعب)</label>
+          <input type="text" id="cfg-master-usage" onchange="updateSettings()" />
+        </div>
+      </div>
+
+      <div class="u15-panel">
+        <div class="u15-panel-title">تنظیم سهم آب مشاع روی کنتور واحد ۱۵ (قابل تغییر در هر ماه)</div>
+        <div class="form-grid">
+          <div>
+            <label>نوع محاسبه کسر از واحد ۱۵</label>
+            <select id="cfg-u15-mode" onchange="updateSettings()">
+              <option value="percent">درصد کسر برای مشاعات (۰ تا ۱۰۰٪)</option>
+              <option value="fixed">مقدار ثابت کسر برای مشاعات (مترمکعب)</option>
+            </select>
+          </div>
+          <div>
+            <label id="u15-val-label">درصد کسر از کنتور واحد ۱۵ (٪)</label>
+            <input type="text" id="cfg-u15-val" onchange="updateSettings()" placeholder="مثلاً 30 (عدد ۰ یعنی بدون کسر)" />
+          </div>
+          <div>
+            <label>نحوه تقسیم بخش کسرشده واحد ۱۵</label>
+            <select id="cfg-u15-target" onchange="updateSettings()">
+              <option value="all16">تقسیم مساوی بین همه ۱۶ واحد (شامل واحد ۱۵)</option>
+              <option value="other15">تقسیم مساوی بین ۱۵ واحد دیگر (به‌جز واحد ۱۵)</option>
+              <option value="proportional_all">سرشکن به نسبت مصرف بین واحدها</option>
+            </select>
+          </div>
+          <div>
+            <label class="check-inline">
+              <input type="checkbox" id="cfg-rounding" onchange="updateSettings()" />
+              کسر هزار تومان (انتقال خُرد به دوره بعد)
+            </label>
+          </div>
+        </div>
+        <div class="u15-live-info" id="u15-live-info">کارکرد کنتور واحد ۱۵: ۰ مترمکعب | کسر مشاعات: ۰ مترمکعب</div>
+      </div>
+
+      <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; background:#f8fafc; padding:10px 12px; border-radius:8px; font-size:12px;">
+        <div id="water-summary-info">جمع مصرف کنتورهای فرعی: ۰ مترمکعب</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="applyChargeToAll()">اعمال شارژ ثابت به همه ۱۶ واحد</button>
+          <button class="btn btn-outline btn-sm" onclick="applyCapitalExpensesToUnits()">اعمال خودکار سهم ۱/۱۶ مخارج عمرانی</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>جدول حسابداری ۱۶ واحد (تومان)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>واحد</th>
+              <th>نام ساکن / مالک</th>
+              <th>کنتور قبلی</th>
+              <th>کنتور فعلی</th>
+              <th>مصرف مؤثر</th>
+              <th>سهم آب</th>
+              <th>شارژ ماهانه</th>
+              <th>عمرانی / متفرقه</th>
+              <th>مانده از قبل<br><small>(+بدهکار / -بستانکار)</small></th>
+              <th>کسر هزار<br><small>(انتقال به بعد)</small></th>
+              <th>قابل پرداخت کل</th>
+              <th>پرداخت‌شده</th>
+              <th>مانده نهایی</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="units-tbody"></tbody>
+          <tfoot id="units-tfoot" style="font-weight:700; background:#f1f5f9;"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>کادر توضیحات و اطلاعیه پایین گزارش (برای ساکنین)</h2>
+      <label for="cfg-report-note-units">هر توضیح یا اطلاعیه‌ای که در این کادر بنویسید، در پایین گزارش ماهانه و خروجی PDF نمایش داده می‌شود:</label>
+      <textarea id="cfg-report-note-units" rows="3" placeholder="مثلاً شماره کارت واریز شارژ، علت تعمیرات خاص یا یادآوری به ساکنین..." oninput="updateReportNote(this.value)"></textarea>
+      <label class="check-inline" style="margin-top:6px;">
+        <input type="checkbox" id="cfg-note-receipts-units" onchange="updateNoteReceiptOption(this.checked)" />
+        نمایش این توضیحات در پایین فیش‌های تکی واحدها نیز فعال باشد
+      </label>
+    </div>
+  </section>
+
+  <!-- TAB 3: EXPENSES -->
+  <section id="tab-expenses" class="tab-pane">
+    <div class="card">
+      <h2>تنظیم موجودی ابتدای دوره صندوق</h2>
+      <div class="form-grid" style="max-width:450px;">
+        <div>
+          <label>موجودی صندوق در ابتدای این دوره (تومان)</label>
+          <input type="text" id="cfg-opening-fund" onchange="updateSettings()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="expense-form-card">
+      <h2 id="exp-form-title">ثبت هزینه جدید</h2>
+      <div class="form-grid">
+        <div>
+          <label>تاریخ</label>
+          <input type="text" id="exp-date" placeholder="مثلاً ۱۴۰۵/۰۹/۱۰" />
+        </div>
+        <div>
+          <label>شرح هزینه</label>
+          <input type="text" id="exp-title" placeholder="مثلاً سرویس ماهانه آسانسور" />
+        </div>
+        <div>
+          <label>دسته‌بندی</label>
+          <select id="exp-cat">
+            <option value="قبوض مشاعات">قبوض مشاعات (برق/گاز/آب)</option>
+            <option value="آسانسور">آسانسور</option>
+            <option value="نظافت و سرایداری">نظافت و سرایداری</option>
+            <option value="تعمیرات و تأسیسات">تعمیرات و تأسیسات</option>
+            <option value="عمرانی / فوق‌العاده">عمرانی / فوق‌العاده</option>
+            <option value="متفرقه">متفرقه</option>
+          </select>
+        </div>
+        <div>
+          <label>نوع هزینه</label>
+          <select id="exp-type">
+            <option value="current">جاری (پرداخت از صندوق ساختمان)</option>
+            <option value="capital">عمرانی / فوق‌العاده (قابل سرشکن بین ۱۶ واحد)</option>
+          </select>
+        </div>
+        <div>
+          <label>مبلغ (تومان)</label>
+          <input type="text" id="exp-amount" placeholder="مثلاً ۱۵۰۰۰۰۰" />
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-primary" id="exp-submit-btn" style="flex:1;" onclick="saveExpense()">+ ثبت هزینه</button>
+          <button class="btn btn-outline" id="exp-cancel-btn" style="display:none;" onclick="cancelEditExpense()">انصراف</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:14px;">
+        <h2 style="margin:0; border:none; padding:0;">لیست مخارج ثبت‌شده در این دوره</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label for="exp-sort" style="margin:0; white-space:nowrap;">مرتب‌سازی:</label>
+          <select id="exp-sort" onchange="changeExpenseSort(this.value)" style="width:auto; min-width:190px;">
+            <option value="default">ترتیب ثبت</option>
+            <option value="date_desc">تاریخ (جدیدترین به قدیمی‌ترین)</option>
+            <option value="date_asc">تاریخ (قدیمی‌ترین به جدیدترین)</option>
+            <option value="amount_desc">مبلغ (بیشترین به کمترین)</option>
+            <option value="amount_asc">مبلغ (کمترین به بیشترین)</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th class="sortable" onclick="toggleSortColumn('date')">تاریخ <span id="sort-icon-date"></span></th>
+              <th>شرح</th>
+              <th>دسته‌بندی</th>
+              <th>نوع</th>
+              <th class="sortable" onclick="toggleSortColumn('amount')">مبلغ (تومان) <span id="sort-icon-amount"></span></th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="expenses-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: REPORTS & PDF -->
+  <section id="tab-reports" class="tab-pane">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h2 style="margin:0; border:none; padding:0;">شخصی‌سازی بخش‌ها و ستون‌های قابل چاپ</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="applyPrintPreset('all')">انتخاب همه</button>
+          <button class="btn btn-outline btn-sm" onclick="applyPrintPreset('units_only')">فقط جدول واحدها</button>
+          <button class="btn btn-outline btn-sm" onclick="applyPrintPreset('compact')">گزارش مختصر (بدون کنتور و مخارج)</button>
+        </div>
+      </div>
+
+      <div class="print-opts-group">
+        <div class="print-opts-title">بخش‌های اصلی گزارش:</div>
+        <div class="check-grid">
+          <label class="check-inline"><input type="checkbox" id="po-showUnitsTable" onchange="updatePrintOption('showUnitsTable', this.checked)" /> جدول حسابداری ۱۶ واحد</label>
+          <label class="check-inline"><input type="checkbox" id="po-showUnitsFooter" onchange="updatePrintOption('showUnitsFooter', this.checked)" /> ردیف جمع کل واحدها</label>
+          <label class="check-inline"><input type="checkbox" id="po-showExpenses" onchange="updatePrintOption('showExpenses', this.checked)" /> جدول ریز مخارج دوره</label>
+          <label class="check-inline"><input type="checkbox" id="po-showFundBalance" onchange="updatePrintOption('showFundBalance', this.checked)" /> بیلان صندوق ساختمان</label>
+          <label class="check-inline"><input type="checkbox" id="po-showReportNote" onchange="updatePrintOption('showReportNote', this.checked)" /> توضیحات مدیریت (پایین گزارش)</label>
+          <label class="check-inline"><input type="checkbox" id="po-showFootnotes" onchange="updatePrintOption('showFootnotes', this.checked)" /> پاورقی راهنما (واحد ۱۵ و کسر هزار)</label>
+        </div>
+      </div>
+
+      <div class="print-opts-group" style="margin-bottom:0;">
+        <div class="print-opts-title">ستون‌های جدول ۱۶ واحد (ستون شماره واحد همیشه نمایش داده می‌شود):</div>
+        <div class="check-grid">
+          <label class="check-inline"><input type="checkbox" id="po-colName" onchange="updatePrintOption('colName', this.checked)" /> نام ساکن / مالک</label>
+          <label class="check-inline"><input type="checkbox" id="po-colMeters" onchange="updatePrintOption('colMeters', this.checked)" /> کنتور قبلی و فعلی</label>
+          <label class="check-inline"><input type="checkbox" id="po-colUsage" onchange="updatePrintOption('colUsage', this.checked)" /> مصرف آب (مترمکعب)</label>
+          <label class="check-inline"><input type="checkbox" id="po-colWaterShare" onchange="updatePrintOption('colWaterShare', this.checked)" /> سهم آب</label>
+          <label class="check-inline"><input type="checkbox" id="po-colCharge" onchange="updatePrintOption('colCharge', this.checked)" /> شارژ ماهانه</label>
+          <label class="check-inline"><input type="checkbox" id="po-colExtra" onchange="updatePrintOption('colExtra', this.checked)" /> عمرانی / متفرقه</label>
+          <label class="check-inline"><input type="checkbox" id="po-colPrevBalance" onchange="updatePrintOption('colPrevBalance', this.checked)" /> مانده از قبل</label>
+          <label class="check-inline"><input type="checkbox" id="po-colRounding" onchange="updatePrintOption('colRounding', this.checked)" /> کسر هزار</label>
+          <label class="check-inline"><input type="checkbox" id="po-colTotalDue" onchange="updatePrintOption('colTotalDue', this.checked)" /> قابل پرداخت کل</label>
+          <label class="check-inline"><input type="checkbox" id="po-colPaid" onchange="updatePrintOption('colPaid', this.checked)" /> پرداخت‌شده</label>
+          <label class="check-inline"><input type="checkbox" id="po-colFinalBalance" onchange="updatePrintOption('colFinalBalance', this.checked)" /> مانده نهایی</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>توضیحات و اطلاعیه پایین گزارش ماهانه</h2>
+      <label for="cfg-report-note">متن توضیحات (در پایین بیلان ماهانه و خروجی PDF نمایش داده می‌شود):</label>
+      <textarea id="cfg-report-note" rows="3" placeholder="در صورت خالی بودن، این بخش در گزارش نمایش داده نمی‌شود..." oninput="updateReportNote(this.value)"></textarea>
+      <label class="check-inline" style="margin-top:6px;">
+        <input type="checkbox" id="cfg-note-receipts" onchange="updateNoteReceiptOption(this.checked)" />
+        نمایش این توضیحات در پایین فیش‌های تکی واحدها نیز فعال باشد
+      </label>
+    </div>
+
+    <div class="card">
+      <h2>خروجی PDF و چاپ رسمی</h2>
+      <p style="color:var(--muted); margin-top:0;">برای ذخیره به صورت PDF، پس از زدن دکمه چاپ، در پنجره مرورگر گزینه <strong>Save as PDF</strong> را انتخاب کنید.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button class="btn btn-primary" onclick="printMonthlyBoard()">چاپ / PDF گزارش ماهانه (مطابق گزینه‌های بالا)</button>
+        <button class="btn btn-success" onclick="printAllReceipts()">چاپ / PDF دسته‌جمعی فیش ۱۶ واحد</button>
+      </div>
+    </div>
+
+    <div class="card" id="board-preview"></div>
+  </section>
+
+  <!-- TAB 5: PERIODS & ARCHIVE -->
+  <section id="tab-periods" class="tab-pane">
+    <div class="card">
+      <h2>بستن دوره جاری و شروع ماه جدید</h2>
+      <p style="font-size:13px; color:#334155;">
+        با بستن دوره فعلی، پرونده کامل این ماه در آرشیو ذخیره می‌شود (و در طول مهلت ۱۰ روزه همچنان می‌توانید واریزی‌های ساکنین را در همین آرشیو ثبت کنید تا خودکار با دوره جدید همگام شود):
+      </p>
+      <ul style="font-size:13px; color:#475569;">
+        <li>عدد <strong>کنتور فعلی</strong> هر واحد به <strong>کنتور قبلی</strong> منتقل می‌شود.</li>
+        <li><strong>مانده نهایی + مبلغ کسر هزار تومان</strong> هر واحد به ستون <strong>مانده از قبل</strong> دوره بعد منتقل می‌شود.</li>
+        <li><strong>موجودی نهایی صندوق</strong> به عنوان <strong>موجودی ابتدای دوره</strong> ماه جدید ثبت می‌شود.</li>
+        <li>لیست مخارج و پرداختی‌های دوره جدید صفر می‌شود تا مخارج ماه جدید را بلافاصله ثبت کنید.</li>
+      </ul>
+      <div class="form-grid" style="max-width:500px; margin-top:12px;">
+        <div>
+          <label>نام دوره جدید</label>
+          <input type="text" id="new-period-name" placeholder="مثلاً دی ۱۴۰۵" />
+        </div>
+        <div>
+          <button class="btn btn-primary" onclick="startNewPeriod()">انتقال و شروع دوره جدید</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>آرشیو دوره‌های قبلی (قابل ثبت واریزی و همگام‌سازی خودکار)</h2>
+      <div class="table-wrap" id="archive-list" style="font-size:13px; color:var(--muted);">هنوز دوره‌ای آرشیو نشده است.</div>
+    </div>
+
+    <div id="archive-editor-container"></div>
+  </section>
+
+  <!-- DEDICATED PRINT CONTAINER -->
+  <div id="print-area" class="print-only"></div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'yas3_building_manager_v1';
+  const CLOUD_CFG_KEY = 'yas3_cloud_config_v1';
+  let editingExpenseId = null;
+  let activeArchiveIndex = null;
+
+  function loadCloudConfig() {
+    try {
+      const raw = window.localStorage.getItem(CLOUD_CFG_KEY);
+      if (!raw) return { url: '', pin: '', lockOnStart: false, autoLoad: true, lastSync: '' };
+      return { url: '', pin: '', lockOnStart: false, autoLoad: true, lastSync: '', ...JSON.parse(raw) };
+    } catch {
+      return { url: '', pin: '', lockOnStart: false, autoLoad: true, lastSync: '' };
+    }
+  }
+
+  let cloudCfg = loadCloudConfig();
+
+  function persistCloudConfig() {
+    try {
+      window.localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+    } catch {}
+  }
+
+  function setCloudStatus(mode, text) {
+    const dot = document.getElementById('cloud-dot');
+    const lbl = document.getElementById('cloud-status-text');
+    if (!dot || !lbl) return;
+    dot.className = 'cloud-dot' + (mode ? ' ' + mode : '');
+    lbl.textContent = text;
+  }
+
+  function refreshCloudBadge() {
+    if (!cloudCfg.url || !cloudCfg.pin) {
+      setCloudStatus('', 'همگام‌سازی ابری تنظیم نشده (کلیک کنید)');
+    } else if (cloudCfg.lastSync) {
+      const d = new Date(cloudCfg.lastSync);
+      const timeStr = isNaN(d) ? '' : d.toLocaleString('fa-IR', { hour: '2-digit', minute: '2-digit', month: 'numeric', day: 'numeric' });
+      setCloudStatus('ok', `متصل به گوگل شیت | آخرین همگام‌سازی: ${timeStr}`);
+    } else {
+      setCloudStatus('ok', 'متصل به گوگل شیت (آماده همگام‌سازی)');
+    }
+  }
+
+  function openCloudModal() {
+    document.getElementById('cloud-url-inp').value = cloudCfg.url || '';
+    document.getElementById('cloud-pin-inp').value = cloudCfg.pin || '';
+    document.getElementById('cloud-lock-chk').checked = !!cloudCfg.lockOnStart;
+    document.getElementById('cloud-autoload-chk').checked = cloudCfg.autoLoad !== false;
+    document.getElementById('cloud-modal').classList.add('open');
+  }
+
+  function closeCloudModal() {
+    document.getElementById('cloud-modal').classList.remove('open');
+  }
+
+  function saveCloudConfig() {
+    cloudCfg.url = document.getElementById('cloud-url-inp').value.trim();
+    cloudCfg.pin = document.getElementById('cloud-pin-inp').value.trim();
+    cloudCfg.lockOnStart = document.getElementById('cloud-lock-chk').checked;
+    cloudCfg.autoLoad = document.getElementById('cloud-autoload-chk').checked;
+    persistCloudConfig();
+    refreshCloudBadge();
+    closeCloudModal();
+    showToast('تنظیمات ابر ذخیره شد.');
+  }
+
+  async function cloudSave() {
+    if (!cloudCfg.url || !cloudCfg.pin) {
+      openCloudModal();
+      showToast('ابتدا لینک گوگل و رمز عبور را وارد کنید.');
+      return;
+    }
+    const btn = document.getElementById('btn-cloud-push');
+    btn.disabled = true;
+    setCloudStatus('syncing', 'در حال ارسال اطلاعات به گوگل شیت...');
+    try {
+      const res = await fetch(cloudCfg.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ pin: cloudCfg.pin, state })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'خطای نامشخص');
+      cloudCfg.lastSync = data.updatedAt || new Date().toISOString();
+      persistCloudConfig();
+      refreshCloudBadge();
+      showToast('اطلاعات با موفقیت در گوگل شیت ذخیره شد.');
+    } catch (err) {
+      setCloudStatus('err', 'خطا در ذخیره ابری');
+      showToast('خطا در ذخیره ابری: ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function cloudLoad(silent = false) {
+    if (!cloudCfg.url || !cloudCfg.pin) {
+      if (!silent) {
+        openCloudModal();
+        showToast('ابتدا لینک گوگل و رمز عبور را وارد کنید.');
+      }
+      return;
+    }
+    const btn = document.getElementById('btn-cloud-pull');
+    btn.disabled = true;
+    setCloudStatus('syncing', 'در حال دریافت آخرین نسخه از گوگل شیت...');
+    try {
+      const sep = cloudCfg.url.includes('?') ? '&' : '?';
+      const url = `${cloudCfg.url}${sep}pin=${encodeURIComponent(cloudCfg.pin)}&t=${Date.now()}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'خطای نامشخص');
+      if (data.empty || !data.state) {
+        refreshCloudBadge();
+        if (!silent) showToast('هنوز اطلاعاتی در گوگل شیت ذخیره نشده است.');
+        return;
+      }
+      state = normalizeState(data.state);
+      editingExpenseId = null;
+      activeArchiveIndex = null;
+      saveState();
+      cloudCfg.lastSync = data.updatedAt || new Date().toISOString();
+      persistCloudConfig();
+      renderAll();
+      refreshCloudBadge();
+      showToast('آخرین نسخه از گوگل شیت دریافت شد.');
+    } catch (err) {
+      setCloudStatus('err', 'خطا در دریافت از ابر');
+      if (!silent) showToast('خطا در دریافت ابری: ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function unlockApp() {
+    const entered = document.getElementById('lock-pin-input').value.trim();
+    if (entered === cloudCfg.pin) {
+      document.getElementById('lock-screen').style.display = 'none';
+      document.getElementById('lock-error').textContent = '';
+      if (cloudCfg.autoLoad && cloudCfg.url) cloudLoad(true);
+    } else {
+      document.getElementById('lock-error').textContent = 'رمز عبور نادرست است.';
+    }
+  }
+
+  function defaultPrintOptions() {
+    return {
+      showUnitsTable: true,
+      showUnitsFooter: true,
+      showExpenses: true,
+      showFundBalance: true,
+      showReportNote: true,
+      showFootnotes: true,
+      colName: true,
+      colMeters: true,
+      colUsage: true,
+      colWaterShare: true,
+      colCharge: true,
+      colExtra: true,
+      colPrevBalance: true,
+      colRounding: true,
+      colTotalDue: true,
+      colPaid: true,
+      colFinalBalance: true
+    };
+  }
+
+  function createDefaultState() {
+    const units = [];
+    for (let i = 1; i <= 16; i++) {
+      units.push({
+        id: i,
+        name: `واحد ${i}`,
+        prevMeter: 0,
+        currMeter: 0,
+        charge: 500000,
+        extra: 0,
+        prevBalance: 0,
+        paid: 0
+      });
+    }
+    return {
+      periodName: 'آذر ۱۴۰۵',
+      defaultCharge: 500000,
+      waterBill: 0,
+      waterMethod: 'proportional',
+      masterUsage: 0,
+      unit15DeductMode: 'percent',
+      unit15DeductValue: 0,
+      unit15SplitTarget: 'all16',
+      enableRounding: true,
+      openingFund: 0,
+      reportNote: '',
+      showNoteInReceipts: true,
+      expenseSort: 'default',
+      printOptions: defaultPrintOptions(),
+      units,
+      expenses: [],
+      archive: []
+    };
+  }
+
+  function normalizeState(parsed) {
+    const def = createDefaultState();
+    if (!parsed || !Array.isArray(parsed.units) || parsed.units.length !== 16) return def;
+    let mode = parsed.unit15DeductMode;
+    let val = parsed.unit15DeductValue !== undefined ? parsed.unit15DeductValue : 0;
+    if (!mode || mode === 'none') {
+      mode = 'percent';
+      val = 0;
+    }
+    return {
+      ...def,
+      ...parsed,
+      unit15DeductMode: mode,
+      unit15DeductValue: val,
+      unit15SplitTarget: parsed.unit15SplitTarget || 'all16',
+      enableRounding: parsed.enableRounding !== undefined ? parsed.enableRounding : true,
+      reportNote: parsed.reportNote || '',
+      showNoteInReceipts: parsed.showNoteInReceipts !== undefined ? parsed.showNoteInReceipts : true,
+      expenseSort: parsed.expenseSort || 'default',
+      printOptions: { ...defaultPrintOptions(), ...(parsed.printOptions || {}) },
+      expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+      archive: Array.isArray(parsed.archive) ? parsed.archive : []
+    };
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      return normalizeState(JSON.parse(raw));
+    } catch {
+      return createDefaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  function toEnDigits(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/,/g, '')
+      .trim();
+  }
+
+  function num(val) {
+    const n = parseFloat(toEnDigits(val));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function fmt(n) {
+    return Math.round(n || 0).toLocaleString('fa-IR');
+  }
+
+  function escapeHTML(str) {
+    return String(str || '')
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+  }
+
+  function normalizeDateKey(d) {
+    const en = toEnDigits(d || '');
+    const parts = en.split(/[\/\-]/).map(p => p.trim());
+    if (parts.length === 3) {
+      return `${parts[0].padStart(4, '0')}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+    }
+    return en;
+  }
+
+  function getSortedExpenses(expensesArr, sortMode) {
+    const list = [...(expensesArr || [])];
+    switch (sortMode) {
+      case 'date_desc':
+        return list.sort((a, b) => normalizeDateKey(b.date).localeCompare(normalizeDateKey(a.date)));
+      case 'date_asc':
+        return list.sort((a, b) => normalizeDateKey(a.date).localeCompare(normalizeDateKey(b.date)));
+      case 'amount_desc':
+        return list.sort((a, b) => num(b.amount) - num(a.amount));
+      case 'amount_asc':
+        return list.sort((a, b) => num(a.amount) - num(b.amount));
+      default:
+        return list;
+    }
+  }
+
+  function changeExpenseSort(val) {
+    state.expenseSort = val;
+    saveState();
+    renderAll();
+  }
+
+  function toggleSortColumn(col) {
+    if (col === 'date') {
+      state.expenseSort = state.expenseSort === 'date_desc' ? 'date_asc' : 'date_desc';
+    } else if (col === 'amount') {
+      state.expenseSort = state.expenseSort === 'amount_desc' ? 'amount_asc' : 'amount_desc';
+    }
+    saveState();
+    renderAll();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    if (btn) {
+      btn.classList.add('active');
+    } else {
+      const targetBtn = document.querySelector(`nav.tabs button[data-tab="${id}"]`);
+      if (targetBtn) targetBtn.classList.add('active');
+    }
+    renderAll();
+  }
+
+  function updatePrintOption(key, checked) {
+    state.printOptions[key] = checked;
+    saveState();
+    const m = computeMetrics(state);
+    document.getElementById('board-preview').innerHTML = buildBoardHTML(state, m);
+  }
+
+  function applyPrintPreset(preset) {
+    const po = defaultPrintOptions();
+    if (preset === 'units_only') {
+      po.showExpenses = false;
+      po.showFundBalance = false;
+    } else if (preset === 'compact') {
+      po.showExpenses = false;
+      po.showFundBalance = false;
+      po.colMeters = false;
+      po.colUsage = false;
+      po.colRounding = false;
+      po.showFootnotes = false;
+    }
+    state.printOptions = po;
+    saveState();
+    renderAll();
+    showToast('چیدمان گزارش به‌روزرسانی شد.');
+  }
+
+  function computeMetrics(periodObj = state) {
+    const units = periodObj.units || [];
+    const expenses = periodObj.expenses || [];
+    const rawUsages = units.map(u => Math.max(0, num(u.currMeter) - num(u.prevMeter)));
+    const totalRawSubUsage = rawUsages.reduce((s, v) => s + v, 0);
+    const waterBill = num(periodObj.waterBill);
+    const masterUsage = num(periodObj.masterUsage);
+
+    const u15Raw = rawUsages[14] || 0;
+    let u15Deducted = 0;
+    if (periodObj.unit15DeductMode === 'percent') {
+      const pct = Math.min(100, Math.max(0, num(periodObj.unit15DeductValue)));
+      u15Deducted = +(u15Raw * (pct / 100)).toFixed(2);
+    } else if (periodObj.unit15DeductMode === 'fixed') {
+      u15Deducted = Math.min(u15Raw, Math.max(0, num(periodObj.unit15DeductValue)));
+    }
+
+    const effectiveUsages = rawUsages.map((v, idx) => idx === 14 ? +(v - u15Deducted).toFixed(2) : v);
+    const totalEffectiveUsage = effectiveUsages.reduce((s, v) => s + v, 0);
+
+    let unitRate = 0;
+    if (waterBill > 0) {
+      if (periodObj.waterMethod === 'master_equal' && masterUsage > 0) {
+        unitRate = waterBill / masterUsage;
+      } else if (totalRawSubUsage > 0) {
+        unitRate = waterBill / totalRawSubUsage;
+      }
+    }
+    const u15DeductedCost = u15Deducted * unitRate;
+    const splitTarget = periodObj.unit15SplitTarget || 'all16';
+
+    const rows = units.map((u, idx) => {
+      const rawUsage = rawUsages[idx];
+      const effectiveUsage = effectiveUsages[idx];
+      let waterShare = 0;
+
+      if (waterBill > 0) {
+        if (periodObj.waterMethod === 'master_equal' && masterUsage > 0) {
+          const commonFromMasterCost = Math.max(0, masterUsage - totalRawSubUsage) * unitRate;
+          let extraU15Common = 0;
+          if (splitTarget === 'other15') {
+            extraU15Common = idx === 14 ? 0 : (u15DeductedCost / 15);
+          } else if (splitTarget === 'proportional_all') {
+            extraU15Common = totalEffectiveUsage > 0 ? (effectiveUsage / totalEffectiveUsage) * u15DeductedCost : (u15DeductedCost / 16);
+          } else {
+            extraU15Common = u15DeductedCost / 16;
+          }
+          waterShare = (effectiveUsage * unitRate) + (commonFromMasterCost / 16) + extraU15Common;
+        } else if (totalRawSubUsage > 0) {
+          if (splitTarget === 'other15') {
+            const extraU15Common = idx === 14 ? 0 : (u15DeductedCost / 15);
+            waterShare = (effectiveUsage * unitRate) + extraU15Common;
+          } else if (splitTarget === 'proportional_all') {
+            waterShare = totalEffectiveUsage > 0 ? (effectiveUsage / totalEffectiveUsage) * waterBill : (waterBill / 16);
+          } else {
+            waterShare = (effectiveUsage * unitRate) + (u15DeductedCost / 16);
+          }
+        } else {
+          waterShare = waterBill / 16;
+        }
+      }
+      waterShare = Math.round(waterShare);
+
+      const rawTotalDue = Math.round(waterShare + num(u.charge) + num(u.extra) + num(u.prevBalance));
+      const roundingDeduction = (periodObj.enableRounding && rawTotalDue > 0) ? (rawTotalDue % 1000) : 0;
+      const totalDue = rawTotalDue - roundingDeduction;
+      const finalBalance = totalDue - num(u.paid);
+      const nextPeriodBalance = finalBalance + roundingDeduction;
+
+      return {
+        ...u,
+        rawUsage,
+        usage: effectiveUsage,
+        waterShare,
+        roundingDeduction,
+        totalDue,
+        finalBalance,
+        nextPeriodBalance
+      };
+    });
+
+    const totalPaid = rows.reduce((s, r) => s + num(r.paid), 0);
+    const totalDueAll = rows.reduce((s, r) => s + Math.max(0, r.totalDue), 0);
+    const totalRounding = rows.reduce((s, r) => s + r.roundingDeduction, 0);
+    const totalDebt = rows.reduce((s, r) => s + (r.finalBalance > 0 ? r.finalBalance : 0), 0);
+    const totalCredit = rows.reduce((s, r) => s + (r.finalBalance < 0 ? Math.abs(r.finalBalance) : 0), 0);
+    const settledCount = rows.filter(r => r.finalBalance <= 0).length;
+
+    const currentExpenses = expenses.filter(e => e.type === 'current').reduce((s, e) => s + num(e.amount), 0);
+    const capitalExpenses = expenses.filter(e => e.type === 'capital').reduce((s, e) => s + num(e.amount), 0);
+    const totalExpenses = currentExpenses + capitalExpenses;
+
+    const currentFund = num(periodObj.openingFund) + totalPaid - totalExpenses;
+
+    return {
+      rows, totalRawSubUsage, u15Raw, u15Deducted, u15DeductedCost,
+      totalPaid, totalDueAll, totalRounding, totalDebt, totalCredit,
+      settledCount, currentExpenses, capitalExpenses, totalExpenses, currentFund
+    };
+  }
+
+  function updateSettings() {
+    state.periodName = document.getElementById('cfg-period').value.trim() || 'دوره جاری';
+    state.defaultCharge = num(document.getElementById('cfg-charge').value);
+    state.waterBill = num(document.getElementById('cfg-water-bill').value);
+    state.waterMethod = document.getElementById('cfg-water-method').value;
+    state.masterUsage = num(document.getElementById('cfg-master-usage').value);
+    state.unit15DeductMode = document.getElementById('cfg-u15-mode').value;
+    state.unit15DeductValue = num(document.getElementById('cfg-u15-val').value);
+    state.unit15SplitTarget = document.getElementById('cfg-u15-target').value;
+    state.enableRounding = document.getElementById('cfg-rounding').checked;
+    state.openingFund = num(document.getElementById('cfg-opening-fund').value);
+    saveState();
+    renderAll();
+  }
+
+  function updateReportNote(val) {
+    state.reportNote = val;
+    saveState();
+    const ta1 = document.getElementById('cfg-report-note');
+    const ta2 = document.getElementById('cfg-report-note-units');
+    if (ta1 && ta1.value !== val) ta1.value = val;
+    if (ta2 && ta2.value !== val) ta2.value = val;
+    const m = computeMetrics(state);
+    document.getElementById('board-preview').innerHTML = buildBoardHTML(state, m);
+  }
+
+  function updateNoteReceiptOption(checked) {
+    state.showNoteInReceipts = checked;
+    saveState();
+    const cb1 = document.getElementById('cfg-note-receipts');
+    const cb2 = document.getElementById('cfg-note-receipts-units');
+    if (cb1) cb1.checked = checked;
+    if (cb2) cb2.checked = checked;
+  }
+
+  function updateUnitField(idx, field, value) {
+    if (field === 'name') {
+      state.units[idx].name = value;
+    } else {
+      state.units[idx][field] = num(value);
+    }
+    saveState();
+    renderAll();
+  }
+
+  function quickSettle(idx) {
+    const m = computeMetrics(state);
+    const row = m.rows[idx];
+    if (row.totalDue <= 0) {
+      showToast('این واحد بدهی قابل پرداختی ندارد.');
+      return;
+    }
+    state.units[idx].paid = Math.round(row.totalDue);
+    saveState();
+    renderAll();
+    showToast(`واحد ${row.id} تسویه کامل شد.`);
+  }
+
+  function applyChargeToAll() {
+    state.units.forEach(u => u.charge = num(state.defaultCharge));
+    saveState();
+    renderAll();
+    showToast('شارژ ثابت برای تمام ۱۶ واحد اعمال شد.');
+  }
+
+  function applyCapitalExpensesToUnits() {
+    const m = computeMetrics(state);
+    const share = Math.round(m.capitalExpenses / 16);
+    state.units.forEach(u => u.extra = share);
+    saveState();
+    renderAll();
+    showToast(`مبلغ ${fmt(share)} تومان (سهم ۱/۱۶ مخارج عمرانی) به همه واحدها اعمال شد.`);
+  }
+
+  function copyWhatsApp(idx) {
+    const m = computeMetrics(state);
+    const r = m.rows[idx];
+    const status = r.finalBalance > 0
+      ? `مانده قابل پرداخت: ${fmt(r.finalBalance)} تومان`
+      : (r.finalBalance < 0 ? `بستانکار: ${fmt(Math.abs(r.finalBalance))} تومان` : 'وضعیت: تسویه کامل ✅');
+
+    const usageLine = (r.id === 15 && m.u15Deducted > 0)
+      ? `${r.usage} مترمکعب (کل کنتور: ${r.rawUsage} - کسر مشاعات: ${m.u15Deducted})`
+      : `${r.usage} مترمکعب (کنتور ${r.prevMeter} تا ${r.currMeter})`;
+
+    const roundLine = r.roundingDeduction > 0
+      ? `\n✂️ کسر هزار تومان (انتقال به دوره بعد): ${fmt(r.roundingDeduction)} تومان`
+      : '';
+
+    const noteLine = (state.showNoteInReceipts && state.reportNote && state.reportNote.trim())
+      ? `\n\n📢 توضیحات:\n${state.reportNote.trim()}`
+      : '';
+
+    const text =
+`🏢 *مجتمع مسکونی ۱۶ واحدی یاس ۳*
+📅 صورتحساب دوره: ${state.periodName}
+🚪 واحد ${r.id} (${r.name})
+-------------------------
+💧 مصرف آب: ${usageLine}
+💧 سهم آب: ${fmt(r.waterShare)} تومان
+🏠 شارژ ماهانه: ${fmt(r.charge)} تومان
+🛠️ عمرانی/متفرقه: ${fmt(r.extra)} تومان
+📌 مانده از قبل: ${fmt(r.prevBalance)} تومان${roundLine}
+💰 قابل پرداخت کل: ${fmt(r.totalDue)} تومان
+✅ پرداخت‌شده: ${fmt(r.paid)} تومان
+-------------------------
+*${status}*${noteLine}`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`متن صورتحساب واحد ${r.id} کپی شد.`);
+      }).catch(() => alert(text));
+    } else {
+      alert(text);
+    }
+  }
+
+  function saveExpense() {
+    const date = document.getElementById('exp-date').value.trim() || state.periodName;
+    const title = document.getElementById('exp-title').value.trim();
+    const category = document.getElementById('exp-cat').value;
+    const type = document.getElementById('exp-type').value;
+    const amount = num(document.getElementById('exp-amount').value);
+
+    if (!title || amount <= 0) {
+      showToast('لطفاً شرح هزینه و مبلغ معتبر وارد کنید.');
+      return;
+    }
+
+    if (editingExpenseId !== null) {
+      const target = state.expenses.find(e => e.id === editingExpenseId);
+      if (target) {
+        target.date = date;
+        target.title = title;
+        target.category = category;
+        target.type = type;
+        target.amount = amount;
+      }
+      cancelEditExpense(false);
+      saveState();
+      renderAll();
+      showToast('هزینه با موفقیت ویرایش شد.');
+    } else {
+      state.expenses.push({ id: Date.now(), date, title, category, type, amount });
+      document.getElementById('exp-title').value = '';
+      document.getElementById('exp-amount').value = '';
+      saveState();
+      renderAll();
+      showToast('هزینه با موفقیت ثبت شد.');
+    }
+  }
+
+  function startEditExpense(id) {
+    const exp = state.expenses.find(e => e.id === id);
+    if (!exp) return;
+    editingExpenseId = id;
+    document.getElementById('exp-date').value = exp.date || '';
+    document.getElementById('exp-title').value = exp.title || '';
+    document.getElementById('exp-cat').value = exp.category || 'متفرقه';
+    document.getElementById('exp-type').value = exp.type || 'current';
+    document.getElementById('exp-amount').value = exp.amount || 0;
+
+    document.getElementById('exp-form-title').textContent = 'ویرایش هزینه انتخاب‌شده';
+    const submitBtn = document.getElementById('exp-submit-btn');
+    submitBtn.textContent = 'ذخیره تغییرات';
+    submitBtn.className = 'btn btn-warning';
+    document.getElementById('exp-cancel-btn').style.display = 'inline-flex';
+    const formCard = document.getElementById('expense-form-card');
+    formCard.classList.add('editing-highlight');
+    formCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function cancelEditExpense(showMsg = true) {
+    editingExpenseId = null;
+    document.getElementById('exp-date').value = '';
+    document.getElementById('exp-title').value = '';
+    document.getElementById('exp-amount').value = '';
+    document.getElementById('exp-form-title').textContent = 'ثبت هزینه جدید';
+    const submitBtn = document.getElementById('exp-submit-btn');
+    submitBtn.textContent = '+ ثبت هزینه';
+    submitBtn.className = 'btn btn-primary';
+    document.getElementById('exp-cancel-btn').style.display = 'none';
+    document.getElementById('expense-form-card').classList.remove('editing-highlight');
+    if (showMsg) showToast('ویرایش لغو شد.');
+  }
+
+  function deleteExpense(id) {
+    if (editingExpenseId === id) cancelEditExpense(false);
+    state.expenses = state.expenses.filter(e => e.id !== id);
+    saveState();
+    renderAll();
+    showToast('هزینه حذف شد.');
+  }
+
+  function startNewPeriod() {
+    const newName = document.getElementById('new-period-name').value.trim();
+    if (!newName) {
+      showToast('لطفاً نام دوره جدید را وارد کنید.');
+      return;
+    }
+    if (!confirm(`آیا از بستن دوره «${state.periodName}» و شروع دوره «${newName}» مطمئن هستید؟\n(در صورت نیاز، همچنان می‌توانید واریزی‌های مهلت ۱۰ روزه را در آرشیو دوره قبل ثبت کنید)`)) return;
+
+    const m = computeMetrics(state);
+    state.archive.unshift({
+      id: Date.now(),
+      periodName: state.periodName,
+      closedAt: new Date().toLocaleDateString('fa-IR'),
+      defaultCharge: state.defaultCharge,
+      waterBill: state.waterBill,
+      waterMethod: state.waterMethod,
+      masterUsage: state.masterUsage,
+      unit15DeductMode: state.unit15DeductMode,
+      unit15DeductValue: state.unit15DeductValue,
+      unit15SplitTarget: state.unit15SplitTarget,
+      enableRounding: state.enableRounding,
+      openingFund: state.openingFund,
+      reportNote: state.reportNote,
+      showNoteInReceipts: state.showNoteInReceipts,
+      expenseSort: state.expenseSort,
+      units: JSON.parse(JSON.stringify(state.units)),
+      expenses: JSON.parse(JSON.stringify(state.expenses)),
+      totalPaid: m.totalPaid,
+      totalExpenses: m.totalExpenses,
+      endingFund: m.currentFund,
+      totalDebt: m.totalDebt
+    });
+
+    state.openingFund = m.currentFund;
+    state.periodName = newName;
+    state.waterBill = 0;
+    state.masterUsage = 0;
+    state.expenses = [];
+    editingExpenseId = null;
+    activeArchiveIndex = 0;
+    state.units = m.rows.map(r => ({
+      id: r.id,
+      name: r.name,
+      prevMeter: r.currMeter,
+      currMeter: r.currMeter,
+      charge: state.defaultCharge,
+      extra: 0,
+      prevBalance: r.nextPeriodBalance,
+      paid: 0
+    }));
+
+    document.getElementById('new-period-name').value = '';
+    saveState();
+    renderAll();
+    showToast(`دوره جدید «${newName}» ایجاد شد. فراموش نکنید در پایان روی «ذخیره ابری» بزنید.`);
+  }
+
+  function openArchiveEditor(archIdx, jumpTab = false) {
+    activeArchiveIndex = archIdx;
+    if (jumpTab) {
+      switchTab('periods', null);
+    } else {
+      renderAll();
+    }
+    setTimeout(() => {
+      const el = document.getElementById('archive-editor-container');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+
+  function closeArchiveEditor() {
+    activeArchiveIndex = null;
+    renderAll();
+  }
+
+  function updateArchivedPayment(archIdx, unitIdx, newPaidRaw) {
+    const arch = state.archive[archIdx];
+    if (!arch || !Array.isArray(arch.units)) return;
+
+    const oldPaid = num(arch.units[unitIdx].paid);
+    const newPaid = Math.max(0, num(newPaidRaw));
+    const deltaPaid = newPaid - oldPaid;
+
+    if (deltaPaid === 0) return;
+
+    arch.units[unitIdx].paid = newPaid;
+    const mArch = computeMetrics(arch);
+    arch.totalPaid = mArch.totalPaid;
+    arch.endingFund = mArch.currentFund;
+    arch.totalDebt = mArch.totalDebt;
+
+    for (let k = archIdx - 1; k >= 0; k--) {
+      const newerArch = state.archive[k];
+      if (newerArch && Array.isArray(newerArch.units) && newerArch.units[unitIdx]) {
+        newerArch.openingFund = num(newerArch.openingFund) + deltaPaid;
+        newerArch.units[unitIdx].prevBalance = num(newerArch.units[unitIdx].prevBalance) - deltaPaid;
+        const mNewer = computeMetrics(newerArch);
+        newerArch.totalPaid = mNewer.totalPaid;
+        newerArch.endingFund = mNewer.currentFund;
+        newerArch.totalDebt = mNewer.totalDebt;
+      }
+    }
+
+    state.openingFund = num(state.openingFund) + deltaPaid;
+    state.units[unitIdx].prevBalance = num(state.units[unitIdx].prevBalance) - deltaPaid;
+
+    saveState();
+    renderAll();
+    showToast(`واریزی واحد ${unitIdx + 1} در دوره «${arch.periodName}» ثبت و با دوره جدید همگام‌سازی شد.`);
+  }
+
+  function quickSettleArchived(archIdx, unitIdx) {
+    const arch = state.archive[archIdx];
+    if (!arch || !Array.isArray(arch.units)) return;
+    const mArch = computeMetrics(arch);
+    const row = mArch.rows[unitIdx];
+    if (row.totalDue <= 0) {
+      showToast('این واحد بدهی قابل پرداختی ندارد.');
+      return;
+    }
+    updateArchivedPayment(archIdx, unitIdx, Math.round(row.totalDue));
+  }
+
+  function printArchivedBoard(archIdx) {
+    const arch = state.archive[archIdx];
+    if (!arch || !Array.isArray(arch.units)) return;
+    const mArch = computeMetrics(arch);
+    document.getElementById('print-area').innerHTML = buildBoardHTML(arch, mArch);
+    window.print();
+  }
+
+  function printArchivedReceipt(archIdx, unitIdx) {
+    const arch = state.archive[archIdx];
+    if (!arch || !Array.isArray(arch.units)) return;
+    const mArch = computeMetrics(arch);
+    document.getElementById('print-area').innerHTML = `
+      <div style="max-width:480px; margin:20px auto;">${receiptBoxHTML(arch, mArch.rows[unitIdx], mArch)}</div>
+    `;
+    window.print();
+  }
+
+  function getSplitTargetLabel(target) {
+    if (target === 'other15') return '۱۵ واحد دیگر (به‌جز واحد ۱۵)';
+    if (target === 'proportional_all') return 'واحدها به نسبت مصرف';
+    return 'همه ۱۶ واحد';
+  }
+
+  function buildBoardHTML(periodObj, m) {
+    const po = state.printOptions || defaultPrintOptions();
+
+    const u15Info = (po.showFootnotes && m.u15Deducted > 0)
+      ? `<div style="font-size:11px; color:#334155; margin-top:4px;">* از کارکرد کنتور واحد ۱۵ (${m.u15Raw} مترمکعب)، مقدار ${m.u15Deducted} مترمکعب بابت آب مشاع کسر و بین ${getSplitTargetLabel(periodObj.unit15SplitTarget)} تقسیم شده است.</div>`
+      : '';
+
+    const roundingInfo = (po.showFootnotes && po.showUnitsTable && po.colRounding && m.totalRounding > 0)
+      ? `<div style="font-size:10.5px; color:#475569; margin-top:6px;">* مبالغ ستون «کسر هزار» صرفاً جهت رند شدن پرداختی این ماه بوده و به دوره بعد منتقل می‌گردد.</div>`
+      : '';
+
+    let unitsSectionHTML = '';
+    if (po.showUnitsTable) {
+      const headers = ['<th>واحد</th>'];
+      if (po.colName) headers.push('<th>نام</th>');
+      if (po.colMeters) headers.push('<th>کنتور قبلی</th><th>کنتور فعلی</th>');
+      if (po.colUsage) headers.push('<th>مصرف</th>');
+      if (po.colWaterShare) headers.push('<th>سهم آب</th>');
+      if (po.colCharge) headers.push('<th>شارژ</th>');
+      if (po.colExtra) headers.push('<th>عمرانی</th>');
+      if (po.colPrevBalance) headers.push('<th>مانده قبل</th>');
+      if (po.colRounding) headers.push('<th>کسر هزار</th>');
+      if (po.colTotalDue) headers.push('<th>قابل پرداخت</th>');
+      if (po.colPaid) headers.push('<th>پرداختی</th>');
+      if (po.colFinalBalance) headers.push('<th>مانده نهایی</th>');
+
+      const bodyRows = m.rows.map(r => {
+        const cells = [`<td>${r.id}</td>`];
+        if (po.colName) cells.push(`<td style="text-align:right">${escapeHTML(r.name)}</td>`);
+        if (po.colMeters) cells.push(`<td>${r.prevMeter}</td><td>${r.currMeter}</td>`);
+        if (po.colUsage) cells.push(`<td>${r.id === 15 && m.u15Deducted > 0 ? `${r.usage} <small>(از ${r.rawUsage})</small>` : r.usage}</td>`);
+        if (po.colWaterShare) cells.push(`<td>${fmt(r.waterShare)}</td>`);
+        if (po.colCharge) cells.push(`<td>${fmt(r.charge)}</td>`);
+        if (po.colExtra) cells.push(`<td>${fmt(r.extra)}</td>`);
+        if (po.colPrevBalance) cells.push(`<td>${fmt(r.prevBalance)}</td>`);
+        if (po.colRounding) cells.push(`<td>${r.roundingDeduction > 0 ? fmt(r.roundingDeduction) : '۰'}</td>`);
+        if (po.colTotalDue) cells.push(`<td><strong>${fmt(r.totalDue)}</strong></td>`);
+        if (po.colPaid) cells.push(`<td>${fmt(r.paid)}</td>`);
+        if (po.colFinalBalance) {
+          cells.push(`<td><strong>${r.finalBalance > 0 ? fmt(r.finalBalance) + ' بدهکار' : (r.finalBalance < 0 ? fmt(Math.abs(r.finalBalance)) + ' بستانکار' : 'تسویه')}</strong></td>`);
+        }
+        return `<tr>${cells.join('')}</tr>`;
+      }).join('');
+
+      let footHTML = '';
+      if (po.showUnitsFooter) {
+        const sumWater = m.rows.reduce((s, r) => s + r.waterShare, 0);
+        const sumCharge = m.rows.reduce((s, r) => s + num(r.charge), 0);
+        const sumExtra = m.rows.reduce((s, r) => s + num(r.extra), 0);
+        const sumPrev = m.rows.reduce((s, r) => s + num(r.prevBalance), 0);
+        const sumTotal = m.rows.reduce((s, r) => s + r.totalDue, 0);
+
+        const fCells = ['<td>جمع</td>'];
+        if (po.colName) fCells.push('<td>۱۶ واحد</td>');
+        if (po.colMeters) fCells.push('<td>-</td><td>-</td>');
+        if (po.colUsage) fCells.push(`<td>${m.totalRawSubUsage}</td>`);
+        if (po.colWaterShare) fCells.push(`<td>${fmt(sumWater)}</td>`);
+        if (po.colCharge) fCells.push(`<td>${fmt(sumCharge)}</td>`);
+        if (po.colExtra) fCells.push(`<td>${fmt(sumExtra)}</td>`);
+        if (po.colPrevBalance) fCells.push(`<td>${fmt(sumPrev)}</td>`);
+        if (po.colRounding) fCells.push(`<td>${fmt(m.totalRounding)}</td>`);
+        if (po.colTotalDue) fCells.push(`<td>${fmt(sumTotal)}</td>`);
+        if (po.colPaid) fCells.push(`<td>${fmt(m.totalPaid)}</td>`);
+        if (po.colFinalBalance) fCells.push(`<td>${fmt(m.totalDebt - m.totalCredit)}</td>`);
+        footHTML = `<tfoot style="font-weight:700; background:#f1f5f9;"><tr>${fCells.join('')}</tr></tfoot>`;
+      }
+
+      unitsSectionHTML = `
+        <table style="margin-bottom:6px;">
+          <thead><tr>${headers.join('')}</tr></thead>
+          <tbody>${bodyRows}</tbody>
+          ${footHTML}
+        </table>
+        ${roundingInfo}
+      `;
+    }
+
+    let bottomGridHTML = '';
+    if (po.showExpenses || po.showFundBalance) {
+      const sortedExp = getSortedExpenses(periodObj.expenses, periodObj.expenseSort || 'default');
+      const expRows = sortedExp.length
+        ? sortedExp.map((e, i) => `<tr><td>${i+1}</td><td>${escapeHTML(e.date)}</td><td style="text-align:right">${escapeHTML(e.title)}</td><td>${escapeHTML(e.category)}</td><td>${e.type==='current'?'جاری':'عمرانی'}</td><td>${fmt(e.amount)}</td></tr>`).join('')
+        : `<tr><td colspan="6">هزینه‌ای در این دوره ثبت نشده است.</td></tr>`;
+
+      const expBlock = po.showExpenses ? `
+        <div>
+          <h3 style="margin:0 0 6px; font-size:13px;">ریز مخارج دوره</h3>
+          <table>
+            <thead><tr><th>#</th><th>تاریخ</th><th>شرح</th><th>دسته</th><th>نوع</th><th>مبلغ</th></tr></thead>
+            <tbody>${expRows}</tbody>
+          </table>
+        </div>
+      ` : '';
+
+      const fundBlock = po.showFundBalance ? `
+        <div>
+          <h3 style="margin:0 0 6px; font-size:13px;">بیلان صندوق ساختمان</h3>
+          <table>
+            <tr><td style="text-align:right">موجودی ابتدای دوره</td><td>${fmt(periodObj.openingFund)}</td></tr>
+            <tr><td style="text-align:right">جمع واریزی واحدها (+)</td><td>${fmt(m.totalPaid)}</td></tr>
+            <tr><td style="text-align:right">جمع مخارج دوره (-)</td><td>${fmt(m.totalExpenses)}</td></tr>
+            <tr style="background:#f1f5f9; font-weight:800;"><td style="text-align:right">موجودی فعلی صندوق</td><td>${fmt(m.currentFund)}</td></tr>
+            <tr><td style="text-align:right">مطالبات معوق از واحدها</td><td>${fmt(m.totalDebt)}</td></tr>
+          </table>
+        </div>
+      ` : '';
+
+      const colsStyle = (po.showExpenses && po.showFundBalance) ? '2fr 1fr' : '1fr';
+      bottomGridHTML = `
+        <div style="display:grid; grid-template-columns: ${colsStyle}; gap:14px; margin-top:12px;">
+          ${expBlock}
+          ${fundBlock}
+        </div>
+      `;
+    }
+
+    const noteBlock = (po.showReportNote && periodObj.reportNote && periodObj.reportNote.trim())
+      ? `<div class="report-note-box"><strong>توضیحات مدیریت:</strong>\n${escapeHTML(periodObj.reportNote.trim())}</div>`
+      : '';
+
+    const emptyNotice = (!po.showUnitsTable && !po.showExpenses && !po.showFundBalance && !noteBlock)
+      ? `<div style="text-align:center; padding:24px; color:#64748b;">هیچ بخشی برای نمایش انتخاب نشده است. لطفاً حداقل یک گزینه را از کادر بالا تیک بزنید.</div>`
+      : '';
+
+    return `
+      <div style="text-align:center; margin-bottom:12px;">
+        <h2 style="margin:0; border:none; padding:0;">گزارش مالی ماهانه مجتمع مسکونی ۱۶ واحدی یاس ۳</h2>
+        <div style="font-size:12px; color:#475569;">دوره: ${escapeHTML(periodObj.periodName)} | تمام مبالغ به تومان</div>
+        ${u15Info}
+      </div>
+      ${unitsSectionHTML}
+      ${bottomGridHTML}
+      ${noteBlock}
+      ${emptyNotice}
+    `;
+  }
+
+  function receiptBoxHTML(periodObj, r, m) {
+    const status = r.finalBalance > 0
+      ? `مانده قابل پرداخت: ${fmt(r.finalBalance)} تومان`
+      : (r.finalBalance < 0 ? `بستانکار: ${fmt(Math.abs(r.finalBalance))} تومان` : 'تسویه کامل');
+
+    const meterText = (r.id === 15 && m.u15Deducted > 0)
+      ? `${r.usage} مترمکعب (از ${r.rawUsage} پس از کسر ${m.u15Deducted} مشاع)`
+      : `${r.usage} مترمکعب`;
+
+    const noteHTML = (periodObj.showNoteInReceipts && periodObj.reportNote && periodObj.reportNote.trim())
+      ? `<div class="receipt-note"><strong>توضیحات:</strong> ${escapeHTML(periodObj.reportNote.trim())}</div>`
+      : '';
+
+    return `
+      <div class="receipt-box">
+        <h4><span>مجتمع یاس ۳ — واحد ${r.id} (${escapeHTML(r.name)})</span><span>${escapeHTML(periodObj.periodName)}</span></h4>
+        <div class="receipt-line"><span>کارکرد کنتور آب (${r.prevMeter} تا ${r.currMeter}):</span><span>${meterText}</span></div>
+        <div class="receipt-line"><span>سهم قبض آب:</span><span>${fmt(r.waterShare)} تومان</span></div>
+        <div class="receipt-line"><span>شارژ ثابت ماهانه:</span><span>${fmt(r.charge)} تومان</span></div>
+        <div class="receipt-line"><span>هزینه‌های عمرانی / متفرقه:</span><span>${fmt(r.extra)} تومان</span></div>
+        <div class="receipt-line"><span>مانده از دوره قبل:</span><span>${fmt(r.prevBalance)} تومان</span></div>
+        ${r.roundingDeduction > 0 ? `<div class="receipt-line"><span>کسر هزار تومان (انتقال به دوره بعد):</span><span>${fmt(r.roundingDeduction)} - تومان</span></div>` : ''}
+        <div class="receipt-line"><span>قابل پرداخت کل:</span><span><strong>${fmt(r.totalDue)} تومان</strong></span></div>
+        <div class="receipt-line"><span>مبلغ پرداخت‌شده در این دوره:</span><span>${fmt(r.paid)} تومان</span></div>
+        <div class="receipt-total"><span>وضعیت نهایی:</span><span>${status}</span></div>
+        ${noteHTML}
+      </div>
+    `;
+  }
+
+  function printMonthlyBoard() {
+    const m = computeMetrics(state);
+    document.getElementById('print-area').innerHTML = buildBoardHTML(state, m);
+    window.print();
+  }
+
+  function printAllReceipts() {
+    const m = computeMetrics(state);
+    document.getElementById('print-area').innerHTML = `
+      <div class="receipt-grid">${m.rows.map(r => receiptBoxHTML(state, r, m)).join('')}</div>
+    `;
+    window.print();
+  }
+
+  function printSingleReceipt(idx) {
+    const m = computeMetrics(state);
+    document.getElementById('print-area').innerHTML = `
+      <div style="max-width:480px; margin:20px auto;">${receiptBoxHTML(state, m.rows[idx], m)}</div>
+    `;
+    window.print();
+  }
+
+  function exportCSV() {
+    const m = computeMetrics(state);
+    const header = ['واحد','نام','کنتور قبلی','کنتور فعلی','مصرف مؤثر','سهم آب','شارژ ماهانه','عمرانی/متفرقه','مانده از قبل','کسر هزار (انتقال به بعد)','قابل پرداخت کل','پرداخت شده','مانده نهایی'];
+    const lines = [header.join(',')];
+    m.rows.forEach(r => {
+      lines.push([
+        r.id, `"${r.name}"`, r.prevMeter, r.currMeter, r.usage,
+        r.waterShare, r.charge, r.extra, r.prevBalance, r.roundingDeduction, r.totalDue, r.paid, r.finalBalance
+      ].join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `yas3_${state.periodName}.csv`;
+    a.click();
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `yas3_backup_${state.periodName}.json`;
+    a.click();
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!data.units || data.units.length !== 16) throw new Error();
+        state = normalizeState(data);
+        editingExpenseId = null;
+        activeArchiveIndex = null;
+        saveState();
+        renderAll();
+        showToast('فایل پشتیبان با موفقیت بازیابی شد.');
+      } catch {
+        showToast('فایل انتخاب‌شده معتبر نیست.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function renderArchiveEditor() {
+    const container = document.getElementById('archive-editor-container');
+    if (activeArchiveIndex === null || !state.archive[activeArchiveIndex]) {
+      container.innerHTML = '';
+      return;
+    }
+    const arch = state.archive[activeArchiveIndex];
+    if (!Array.isArray(arch.units) || arch.units.length !== 16) {
+      container.innerHTML = '';
+      return;
+    }
+
+    const mArch = computeMetrics(arch);
+    container.innerHTML = `
+      <div class="card archive-editor-card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0; border:none; padding:0; color:#1e3a8a;">ثبت واریزی‌های دوره آرشیوشده: «${escapeHTML(arch.periodName)}»</h2>
+            <div style="font-size:12px; color:#475569; margin-top:2px;">
+              هر واریزی که اینجا ثبت کنید، به‌طور خودکار از <strong>«مانده از قبل»</strong> آن واحد در دوره جاری کسر و به <strong>«موجودی صندوق»</strong> اضافه می‌شود.
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="printArchivedBoard(${activeArchiveIndex})">چاپ / PDF بیلان این دوره</button>
+            <button class="btn btn-outline btn-sm" onclick="closeArchiveEditor()">بستن کادر</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>واحد</th>
+                <th>نام</th>
+                <th>قابل پرداخت کل</th>
+                <th>پرداخت‌شده (قابل ویرایش)</th>
+                <th>مانده نهایی این دوره</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${mArch.rows.map((r, uIdx) => {
+                const badge = r.finalBalance > 0
+                  ? `<span class="badge badge-debt">${fmt(r.finalBalance)} بدهکار</span>`
+                  : (r.finalBalance < 0
+                    ? `<span class="badge badge-credit">${fmt(Math.abs(r.finalBalance))} بستانکار</span>`
+                    : `<span class="badge badge-settled">تسویه</span>`);
+                return `
+                  <tr>
+                    <td><strong>${r.id}</strong></td>
+                    <td style="text-align:right">${escapeHTML(r.name)}</td>
+                    <td><strong>${fmt(r.totalDue)}</strong></td>
+                    <td><input value="${r.paid}" onchange="updateArchivedPayment(${activeArchiveIndex}, ${uIdx}, this.value)" /></td>
+                    <td>${badge}</td>
+                    <td style="white-space:nowrap;">
+                      <button class="btn btn-success btn-sm" title="تسویه کامل" onclick="quickSettleArchived(${activeArchiveIndex}, ${uIdx})">✓ تسویه</button>
+                      <button class="btn btn-outline btn-sm" title="چاپ فیش" onclick="printArchivedReceipt(${activeArchiveIndex}, ${uIdx})">فیش</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function syncPrintOptionCheckboxes() {
+    const po = state.printOptions || defaultPrintOptions();
+    Object.keys(po).forEach(k => {
+      const el = document.getElementById('po-' + k);
+      if (el) el.checked = !!po[k];
+    });
+  }
+
+  function renderAll() {
+    const m = computeMetrics(state);
+
+    const bannerEl = document.getElementById('grace-banner-container');
+    if (state.archive.length > 0 && Array.isArray(state.archive[0].units) && state.archive[0].totalDebt > 0) {
+      const prevArch = state.archive[0];
+      const mPrev = computeMetrics(prevArch);
+      const unpaidCount = mPrev.rows.filter(r => r.finalBalance > 0).length;
+      bannerEl.innerHTML = `
+        <div class="grace-banner">
+          <div>
+            <strong>یادآوری مهلت پرداخت دوره قبل («${escapeHTML(prevArch.periodName)}»):</strong>
+            هنوز <strong>${unpaidCount} واحد</strong> جمعاً به مبلغ <strong>${fmt(mPrev.totalDebt)} تومان</strong> تسویه نکرده‌اند. می‌توانید واریزی‌هایشان را مستقیم در پرونده ماه قبل ثبت کنید تا با این ماه همگام شود.
+          </div>
+          <button class="btn btn-warning btn-sm" onclick="openArchiveEditor(0, true)">ثبت واریزی دوره قبل</button>
+        </div>
+      `;
+    } else {
+      bannerEl.innerHTML = '';
+    }
+
+    document.getElementById('header-period').textContent = `دوره جاری: ${state.periodName} | تمام مبالغ به تومان است`;
+    document.getElementById('cfg-period').value = state.periodName;
+    document.getElementById('cfg-charge').value = state.defaultCharge;
+    document.getElementById('cfg-water-bill').value = state.waterBill;
+    document.getElementById('cfg-water-method').value = state.waterMethod;
+    document.getElementById('cfg-master-usage').value = state.masterUsage;
+    document.getElementById('cfg-u15-mode').value = state.unit15DeductMode;
+    document.getElementById('cfg-u15-val').value = state.unit15DeductValue;
+    document.getElementById('cfg-u15-target').value = state.unit15SplitTarget;
+    document.getElementById('cfg-rounding').checked = state.enableRounding;
+    document.getElementById('cfg-opening-fund').value = state.openingFund;
+    document.getElementById('cfg-report-note').value = state.reportNote;
+    document.getElementById('cfg-report-note-units').value = state.reportNote;
+    document.getElementById('cfg-note-receipts').checked = state.showNoteInReceipts;
+    document.getElementById('cfg-note-receipts-units').checked = state.showNoteInReceipts;
+    document.getElementById('exp-sort').value = state.expenseSort;
+    syncPrintOptionCheckboxes();
+
+    document.getElementById('master-meter-box').style.display = state.waterMethod === 'master_equal' ? 'block' : 'none';
+    document.getElementById('u15-val-label').textContent = state.unit15DeductMode === 'percent'
+      ? 'درصد کسر از کنتور واحد ۱۵ (٪)'
+      : 'مقدار کسر از کنتور واحد ۱۵ (مترمکعب)';
+
+    const u15Effective = +(m.u15Raw - m.u15Deducted).toFixed(2);
+    const perUnitCommonCost = state.unit15SplitTarget === 'other15'
+      ? Math.round(m.u15DeductedCost / 15)
+      : Math.round(m.u15DeductedCost / 16);
+
+    document.getElementById('u15-live-info').textContent =
+      `کارکرد کل کنتور واحد ۱۵: ${m.u15Raw} مترمکعب | سهم شخصی واحد ۱۵: ${u15Effective} مترمکعب | کسر مشاعات: ${m.u15Deducted} مترمکعب (${fmt(m.u15DeductedCost)} تومان)` +
+      (m.u15Deducted > 0 && state.unit15SplitTarget !== 'proportional_all'
+        ? ` ← سهم هر واحد از مشاعات واحد ۱۵: ${fmt(perUnitCommonCost)} تومان`
+        : '');
+
+    const commonDiff = state.waterMethod === 'master_equal' ? Math.max(0, num(state.masterUsage) - m.totalRawSubUsage) : 0;
+    let waterSummary = `جمع مصرف کنتورهای فرعی: ${m.totalRawSubUsage} مترمکعب`;
+    if (state.waterMethod === 'master_equal') waterSummary += ` | اختلاف کنتور مادر: ${commonDiff} مترمکعب`;
+    if (m.u15Deducted > 0) waterSummary += ` | کسر مشاع از واحد ۱۵: ${m.u15Deducted} مترمکعب (تقسیم بین ${getSplitTargetLabel(state.unit15SplitTarget)})`;
+    document.getElementById('water-summary-info').textContent = waterSummary;
+
+    document.getElementById('stat-fund').textContent = `${fmt(m.currentFund)} تومان`;
+    document.getElementById('stat-fund-detail').textContent = `موجودی ابتدای دوره: ${fmt(state.openingFund)} تومان`;
+    document.getElementById('stat-paid').textContent = `${fmt(m.totalPaid)} تومان`;
+    document.getElementById('stat-settled-count').textContent = `${m.settledCount} از ۱۶ واحد تسویه کامل`;
+    document.getElementById('stat-expenses').textContent = `${fmt(m.totalExpenses)} تومان`;
+    document.getElementById('stat-expenses-split').textContent = `جاری: ${fmt(m.currentExpenses)} | عمرانی: ${fmt(m.capitalExpenses)}`;
+    document.getElementById('stat-debt').textContent = `${fmt(m.totalDebt)} تومان`;
+    document.getElementById('stat-credit').textContent = `مجموع بستانکاری واحدها: ${fmt(m.totalCredit)} تومان`;
+
+    const pct = m.totalDueAll > 0 ? Math.min(100, Math.round((m.totalPaid / m.totalDueAll) * 100)) : 0;
+    document.getElementById('progress-text').textContent = `${pct}٪ از مطالبات دوره وصول شده`;
+    document.getElementById('progress-amounts').textContent = `${fmt(m.totalPaid)} از ${fmt(m.totalDueAll)} تومان`;
+    document.getElementById('progress-fill').style.width = pct + '%';
+
+    const debtors = m.rows.filter(r => r.finalBalance > 0);
+    document.getElementById('debtors-tbody').innerHTML = debtors.length
+      ? debtors.map(r => `
+          <tr>
+            <td>واحد ${r.id}</td>
+            <td>${escapeHTML(r.name)}</td>
+            <td style="color:var(--danger);font-weight:700;">${fmt(r.finalBalance)}</td>
+            <td><button class="btn btn-success btn-sm" onclick="quickSettle(${r.id - 1})">ثبت تسویه</button></td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="4" style="color:var(--success);font-weight:700;">همه واحدها تسویه هستند!</td></tr>`;
+
+    const catTotals = {};
+    state.expenses.forEach(e => { catTotals[e.category] = (catTotals[e.category] || 0) + num(e.amount); });
+    const catEntries = Object.entries(catTotals);
+    document.getElementById('expense-chart').innerHTML = catEntries.length
+      ? catEntries.map(([cat, val]) => {
+          const w = m.totalExpenses > 0 ? Math.round((val / m.totalExpenses) * 100) : 0;
+          return `
+            <div class="bar-row">
+              <span>${escapeHTML(cat)}</span>
+              <div class="bar-track"><div class="bar-inner" style="width:${w}%"></div></div>
+              <span style="text-align:left;font-weight:700;">${fmt(val)}</span>
+            </div>
+          `;
+        }).join('')
+      : `<div style="color:var(--muted);font-size:13px;">هنوز هزینه‌ای در این دوره ثبت نشده است.</div>`;
+
+    document.getElementById('units-tbody').innerHTML = m.rows.map((r, i) => {
+      const badge = r.finalBalance > 0
+        ? `<span class="badge badge-debt">${fmt(r.finalBalance)} بدهکار</span>`
+        : (r.finalBalance < 0
+          ? `<span class="badge badge-credit">${fmt(Math.abs(r.finalBalance))} بستانکار</span>`
+          : `<span class="badge badge-settled">تسویه</span>`);
+
+      const usageCell = (r.id === 15 && m.u15Deducted > 0)
+        ? `<strong>${r.usage}</strong><span class="sub-note">از ${r.rawUsage}</span>`
+        : r.usage;
+
+      return `
+        <tr>
+          <td><strong>${r.id}</strong></td>
+          <td><input class="name-inp" value="${escapeHTML(r.name)}" onchange="updateUnitField(${i},'name',this.value)" /></td>
+          <td><input value="${r.prevMeter}" onchange="updateUnitField(${i},'prevMeter',this.value)" /></td>
+          <td><input value="${r.currMeter}" onchange="updateUnitField(${i},'currMeter',this.value)" /></td>
+          <td>${usageCell}</td>
+          <td>${fmt(r.waterShare)}</td>
+          <td><input value="${r.charge}" onchange="updateUnitField(${i},'charge',this.value)" /></td>
+          <td><input value="${r.extra}" onchange="updateUnitField(${i},'extra',this.value)" /></td>
+          <td><input value="${r.prevBalance}" onchange="updateUnitField(${i},'prevBalance',this.value)" /></td>
+          <td style="color:var(--muted);" title="به دوره بعد منتقل می‌شود">${r.roundingDeduction > 0 ? fmt(r.roundingDeduction) : '۰'}</td>
+          <td><strong>${fmt(r.totalDue)}</strong></td>
+          <td><input value="${r.paid}" onchange="updateUnitField(${i},'paid',this.value)" /></td>
+          <td>${badge}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-success btn-sm" title="تسویه کامل" onclick="quickSettle(${i})">✓</button>
+            <button class="btn btn-outline btn-sm" title="کپی برای واتساپ/تلگرام" onclick="copyWhatsApp(${i})">کپی</button>
+            <button class="btn btn-outline btn-sm" title="فیش PDF" onclick="printSingleReceipt(${i})">فیش</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    const sumWater = m.rows.reduce((s, r) => s + r.waterShare, 0);
+    const sumCharge = m.rows.reduce((s, r) => s + num(r.charge), 0);
+    const sumExtra = m.rows.reduce((s, r) => s + num(r.extra), 0);
+    const sumPrev = m.rows.reduce((s, r) => s + num(r.prevBalance), 0);
+    const sumTotal = m.rows.reduce((s, r) => s + r.totalDue, 0);
+    document.getElementById('units-tfoot').innerHTML = `
+      <tr>
+        <td colspan="4">جمع کل ۱۶ واحد</td>
+        <td>${m.totalRawSubUsage}</td>
+        <td>${fmt(sumWater)}</td>
+        <td>${fmt(sumCharge)}</td>
+        <td>${fmt(sumExtra)}</td>
+        <td>${fmt(sumPrev)}</td>
+        <td>${fmt(m.totalRounding)}</td>
+        <td>${fmt(sumTotal)}</td>
+        <td>${fmt(m.totalPaid)}</td>
+        <td colspan="2">مانده کل: ${fmt(m.totalDebt - m.totalCredit)}</td>
+      </tr>
+    `;
+
+    document.getElementById('sort-icon-date').textContent =
+      state.expenseSort === 'date_desc' ? '▼' : (state.expenseSort === 'date_asc' ? '▲' : '⇅');
+    document.getElementById('sort-icon-amount').textContent =
+      state.expenseSort === 'amount_desc' ? '▼' : (state.expenseSort === 'amount_asc' ? '▲' : '⇅');
+
+    const sortedExpenses = getSortedExpenses(state.expenses, state.expenseSort);
+    document.getElementById('expenses-tbody').innerHTML = sortedExpenses.length
+      ? sortedExpenses.map((e, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHTML(e.date)}</td>
+            <td style="text-align:right">${escapeHTML(e.title)}</td>
+            <td>${escapeHTML(e.category)}</td>
+            <td>${e.type === 'current' ? 'جاری (صندوق)' : 'عمرانی / فوق‌العاده'}</td>
+            <td><strong>${fmt(e.amount)}</strong></td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="startEditExpense(${e.id})">ویرایش</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteExpense(${e.id})">حذف</button>
+            </td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="7" style="color:var(--muted);">موردی ثبت نشده است.</td></tr>`;
+
+    document.getElementById('board-preview').innerHTML = buildBoardHTML(state, m);
+
+    document.getElementById('archive-list').innerHTML = state.archive.length
+      ? `<table>
+          <thead>
+            <tr>
+              <th>نام دوره</th>
+              <th>تاریخ بسته شدن</th>
+              <th>جمع واریزی‌ها</th>
+              <th>جمع مخارج</th>
+              <th>موجودی پایان دوره</th>
+              <th>مطالبات معوق</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.archive.map((a, idx) => {
+              const hasFullData = Array.isArray(a.units) && a.units.length === 16;
+              return `
+                <tr>
+                  <td><strong>${escapeHTML(a.periodName)}</strong></td>
+                  <td>${escapeHTML(a.closedAt)}</td>
+                  <td>${fmt(a.totalPaid)}</td>
+                  <td>${fmt(a.totalExpenses)}</td>
+                  <td>${fmt(a.endingFund)}</td>
+                  <td style="color:${a.totalDebt > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:700;">${fmt(a.totalDebt)}</td>
+                  <td style="white-space:nowrap;">
+                    ${hasFullData
+                      ? `<button class="btn btn-primary btn-sm" onclick="openArchiveEditor(${idx})">ثبت واریزی / مشاهده</button>
+                         <button class="btn btn-outline btn-sm" onclick="printArchivedBoard(${idx})">چاپ PDF</button>`
+                      : `<span style="color:var(--muted); font-size:11px;">فقط خلاصه (نسخه قدیم)</span>`
+                    }
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>`
+      : 'هنوز دوره‌ای آرشیو نشده است.';
+
+    renderArchiveEditor();
+  }
+
+  // Initialization
+  renderAll();
+  refreshCloudBadge();
+  if (cloudCfg.lockOnStart && cloudCfg.pin) {
+    document.getElementById('lock-screen').style.display = 'flex';
+  } else if (cloudCfg.autoLoad && cloudCfg.url && cloudCfg.pin) {
+    cloudLoad(true);
+  }
+</script>
+</body>
+</html>
